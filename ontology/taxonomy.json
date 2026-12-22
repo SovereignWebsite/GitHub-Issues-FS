@@ -1,0 +1,54 @@
+{
+ "v": 1,
+ "about": "The questions we ask of every issue to say where it belongs. One axis is one question. A project adds its own axes and values in its own ontology/ folder.",
+ "axes": {
+  "kind": {"description": "Is it the thing we make, or how we work?", "label": "kind:", "values": {"product": {"description": "The thing we make for others."}, "workflow": {"description": "How we work together."}}},
+  "concern": {
+   "description": "What is at stake if it goes wrong?",
+   "many": true,
+   "values": {
+    "security": {"description": "Somebody could do or see what they should not.", "label": "security"},
+    "privacy": {"description": "What may be public and what must not be."},
+    "money": {"description": "What is paid, and by whom."}
+   }
+  },
+  "work": {
+   "description": "What does somebody actually do?",
+   "values": {
+    "build": {"description": "Make or change the thing."},
+    "fix": {"description": "Make right what does not work as it should.", "label": "bug"},
+    "set-up": {"description": "Switch on or connect something that exists."},
+    "find-out": {"description": "Read, map or look for the answer."},
+    "test": {"description": "Try it and record what happened."},
+    "document": {"description": "Explain it."},
+    "decide": {"description": "Choose, and write down the choice."},
+    "set-rules": {"description": "Agree how something is done from now on."},
+    "release": {"description": "Ship what is finished."}
+   }
+  },
+  "platform": {"description": "Which kind of agent account works on it?", "label": "platform:", "many": true, "values": {}},
+  "outcome": {"description": "How did it end? Closed issues only.", "values": {"fixed": {"description": "The work was done."}, "known-limit": {"description": "Answered, but not ours to fix.", "label": "known-limit"}}},
+  "clarity": {
+   "description": "Could somebody start on it today, from the text alone?",
+   "values": {
+    "thin": {"description": "A title, a source and labels. No description, and no way to tell when it is done. Too thin to classify further."},
+    "partial": {"description": "Described, but something is missing before it can start or finish."},
+    "full": {"description": "Nothing is missing."}
+   }
+  },
+  "missing": {
+   "description": "What does it lack?",
+   "many": true,
+   "values": {
+    "description": {"description": "There is only a title."},
+    "done-when": {"description": "Nothing says when it is finished."},
+    "effort": {"description": "The effort is still to be set."},
+    "source-address": {"description": "The source is named, but not where to find it."},
+    "owner": {"description": "Nobody named has agreed to do it: the owner is only proposed, or is a role without a name, or is not set."},
+    "decision": {"description": "It waits for a choice that its own text lists."},
+    "kind-label": {"description": "It has no label for its kind."},
+    "access": {"description": "It needs a setting or a permission that is not in place."}
+   }
+  }
+ }
+}

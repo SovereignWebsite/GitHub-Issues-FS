@@ -1,0 +1,75 @@
+{
+ "v": 1,
+ "level": "base",
+ "status": "draft",
+ "about": "The words every project shares. A project's own ontology/ folder extends these, and an issue's own ontology.json extends that. README.md says how.",
+ "node_types": {
+  "issue": {"description": "Something to do, decide or remember, with a number and a folder."},
+  "task": {
+   "description": "One piece of work that somebody can finish.",
+   "is_a": "issue",
+   "statuses": {"open": "Not finished.", "waiting": "Stopped until somebody named answers.", "closed": "Finished, or answered."},
+   "default_status": "open"
+  },
+  "bug": {"description": "Something that does not work as it should.", "is_a": "issue", "statuses": {"open": "Not fixed.", "waiting": "Stopped until somebody named answers.", "closed": "Fixed, or answered."}, "default_status": "open"},
+  "epic": {"description": "A group of issues with one aim.", "is_a": "issue", "statuses": {"open": "Some of its issues are not finished.", "closed": "All of its issues are closed."}, "default_status": "open"},
+  "decision": {
+   "description": "A question that somebody with the authority must answer.",
+   "is_a": "issue",
+   "statuses": {"open": "Not answered, or answered and not yet in use.", "waiting": "Stopped until the person named answers.", "closed": "Answered, and the answer is in use."},
+   "default_status": "open"
+  },
+  "release": {
+   "description": "Everything finished since the last release, shipped together under one version.",
+   "is_a": "issue",
+   "statuses": {"open": "Not shipped yet.", "closed": "Shipped, and its issues name the version."},
+   "default_status": "open"
+  },
+  "thing": {"description": "Anything an issue can be about."},
+  "feature": {"description": "Something a person or an agent can do with the product.", "is_a": "thing"},
+  "system": {"description": "Software, a site or a service that runs.", "is_a": "thing"},
+  "data": {"description": "Something that is stored, sent or written down.", "is_a": "thing"},
+  "agreement": {"description": "A rule, a permission or a way of working that people and agents keep to.", "is_a": "thing"},
+  "actor": {"description": "Whoever does something.", "is_a": "thing"},
+  "account": {"description": "An account on a service. Several agents can work through one.", "is_a": "actor"},
+  "agent": {"description": "A named worker with its own key, or its own job.", "is_a": "actor"},
+  "role": {"description": "A part that an agent or a person can hold, such as maintainer.", "is_a": "actor"}
+ },
+ "link_types": {
+  "part-of": {"description": "Belongs to the larger thing, which is not whole without it.", "inverse_verb": "has-part", "source_types": ["issue", "thing"], "target_types": ["issue", "thing"]},
+  "blocks": {"description": "The other cannot start or finish until this one does.", "inverse_verb": "blocked-by", "source_types": ["issue"], "target_types": ["issue"]},
+  "depends-on": {"description": "Needs a result from the other. Weaker than blocked-by: nobody has said that work must wait.", "inverse_verb": "needed-by", "source_types": ["issue"], "target_types": ["issue"]},
+  "affects": {"description": "Its result changes what the other should do, without stopping it.", "inverse_verb": "affected-by", "source_types": ["issue"], "target_types": ["issue"]},
+  "overlaps": {"description": "Both would make some of the same thing.", "inverse_verb": "overlaps", "source_types": ["issue"], "target_types": ["issue"]},
+  "contradicts": {"description": "As written, both cannot hold.", "inverse_verb": "contradicts", "source_types": ["issue"], "target_types": ["issue"]},
+  "found-in": {"description": "Was discovered while working on the other.", "inverse_verb": "revealed", "source_types": ["issue"], "target_types": ["issue"]},
+  "worked-around-by": {"description": "The other gives us a way to live with this one.", "inverse_verb": "works-around", "source_types": ["issue"], "target_types": ["issue"]},
+  "closed-following": {"description": "Was closed by the method that the other sets out.", "inverse_verb": "set-the-closing-of", "source_types": ["issue"], "target_types": ["issue"]},
+  "ships-in": {"description": "Is included in the release.", "inverse_verb": "ships", "source_types": ["issue"], "target_types": ["release"]},
+  "delivers": {"description": "When this issue is done, the thing exists and works.", "inverse_verb": "delivered-by", "source_types": ["issue"], "target_types": ["thing"]},
+  "improves": {"description": "When this issue is done, a thing that already exists is better.", "inverse_verb": "improved-by", "source_types": ["issue"], "target_types": ["thing"]},
+  "examines": {"description": "Finds out how the thing stands, by testing, mapping or reading.", "inverse_verb": "examined-by", "source_types": ["issue"], "target_types": ["thing"]},
+  "documents": {"description": "Explains the thing to those who use it.", "inverse_verb": "documented-by", "source_types": ["issue"], "target_types": ["thing"]},
+  "decides": {"description": "Settles a question about the thing.", "inverse_verb": "decided-by", "source_types": ["issue"], "target_types": ["thing"]},
+  "constrains": {"description": "Sets a limit on the thing.", "inverse_verb": "constrained-by", "source_types": ["issue"], "target_types": ["thing"]},
+  "uses": {"description": "Needs the thing in order to work.", "inverse_verb": "used-by", "source_types": ["issue", "thing"], "target_types": ["thing"]},
+  "is-a": {"description": "Is one kind of the other thing.", "inverse_verb": "has-kind", "source_types": ["thing"], "target_types": ["thing"]},
+  "belongs-to": {"description": "Works for, or through, the other actor.", "inverse_verb": "has-member", "source_types": ["actor"], "target_types": ["actor"]}
+ },
+ "concepts": {
+  "github-issue": {"description": "The issue on GitHub: the way in, and the log of who said what.", "node_type": "data"},
+  "issue-folder": {"description": "The folder with the same number as the GitHub issue. It holds the agreed state.", "node_type": "data"},
+  "issue-rules": {"description": "The principles and rules for issues, kept as data.", "node_type": "agreement"},
+  "checker": {"description": "The program that checks folders against the rules.", "node_type": "system", "links": [{"verb": "uses", "target": "issue-rules"}, {"verb": "uses", "target": "issue-folder"}]},
+  "change-route": {"description": "How a change gets in: pushed straight away, or proposed first.", "node_type": "agreement", "links": [{"verb": "part-of", "target": "issue-rules"}]},
+  "known-limit": {"description": "An answer we have, for something we cannot fix. It is closed with what we do instead.", "node_type": "agreement", "links": [{"verb": "part-of", "target": "issue-rules"}]},
+  "picture": {"description": "A picture that belongs to an issue, kept with its source and a description.", "node_type": "data", "links": [{"verb": "part-of", "target": "issue-folder"}]},
+  "maintainer": {"description": "May change the folders and the rules.", "node_type": "role", "links": [{"verb": "uses", "target": "agent-key"}]},
+  "curator": {"description": "Reads new activity on GitHub and brings what was agreed into the folders.", "node_type": "role", "links": [{"verb": "is-a", "target": "maintainer"}]},
+  "participant": {"description": "May comment, propose and vote on the GitHub issue.", "node_type": "role"},
+  "decider": {"description": "May agree a rule or accept a risk.", "node_type": "role"},
+  "agent-key": {"description": "The key pair an agent signs its changes with.", "node_type": "data"},
+  "agent-identity": {"description": "Which agent made a change, as opposed to which account it came through.", "node_type": "agreement", "links": [{"verb": "uses", "target": "agent-key"}]},
+  "version": {"description": "The number that says which state of something you are looking at.", "node_type": "data"}
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "v": 1,
+ "status": "draft",
+ "about": "Who may do what in this repository. A role is a set of public keys: holding the matching private key is what makes an agent a member. Accounts are the GitHub accounts an agent may push through.",
+ "roles": {
+  "maintainer": {
+   "may": [
+    "change issues/",
+    "change rules/"
+   ],
+   "members": [
+    {
+     "agent": "NAME",
+     "ssh": "KEY TYPE AND PUBLIC KEY",
+     "fingerprint": "FINGERPRINT",
+     "published_at": "WHERE THE PUBLIC KEY IS PUBLISHED",
+     "from": "YYYY-MM-DD",
+     "until": null,
+     "accounts": [
+      "GITHUB ACCOUNT"
+     ]
+    }
+   ]
+  },
+  "curator": {
+   "may": [
+    "read GitHub activity on a schedule and bring what was agreed into issues/"
+   ],
+   "members": [],
+   "note": "The issues maintainer. Not chosen yet. More than one account may do it, one at a time"
+  },
+  "participant": {
+   "may": [
+    "comment, propose and vote on the GitHub issue"
+   ],
+   "members": [],
+   "note": "Not key-based: GitHub access decides"
+  },
+  "decider": {
+   "may": [
+    "agree rules",
+    "accept a security risk"
+   ],
+   "members": [],
+   "note": "The person who decides"
+  }
+ }
+}

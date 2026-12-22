@@ -1,0 +1,33 @@
+{
+ "v": 1,
+ "about": "With rules/roles.json, everything GitHub-Issues-FS needs to know about this repository.",
+ "prefix": "example",
+ "name": "Example issues",
+ "intro": "What we are working on, and what we have learned.",
+ "repository": "OWNER/REPOSITORY",
+ "branch": "dev",
+ "path": "",
+ "site": "https://example.org/issues/",
+ "types": [
+  [
+   "security",
+   "Security"
+  ],
+  [
+   "known-limit",
+   "Known limits"
+  ]
+ ],
+ "commits_name_account_and_agent": true,
+ "tool": {
+  "name": "GitHub-Issues-FS",
+  "version": "0.1.0",
+  "repository": "SovereignWebsite/GitHub-Issues-FS",
+  "branch": "dev",
+  "path": ""
+ },
+ "change_route": {
+  "trusted": "push",
+  "everyone_else": "pull-request"
+ }
+}
