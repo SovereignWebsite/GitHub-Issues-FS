@@ -31,6 +31,7 @@ Version 0.1.0, a draft. Two repositories use it: [Send](https://github.com/Sover
 | `ontology/`, `ontology.py` | What the words mean, shared by every project, and how a project or an issue adds its own. See [its README](ontology/README.md) |
 | `check.py` | Checks a folder of issues, and who signed each change |
 | `build.py` | Builds the website and the JSON |
+| `weigh.py` | Weighs a branch before it goes in: how much would it add to every clone, for ever? It also counts what was added and deleted again. Works in any repository |
 | `snapshot.py` | Reads the list of GitHub issues |
 | `rules_page.py` | Writes the readable rules for one repository |
 | `example/` | The files a new repository starts from |
@@ -50,6 +51,7 @@ python3 snapshot.py <folder>            needs gh
 python3 rules_page.py <folder>
 python3 check.py <folder>
 python3 build.py <folder> <output>      needs markdown 3.10
+python3 weigh.py <folder> [base] [head]  before a pull request; base is origin/dev
 ```
 
 The issues stay in each repository. Only the tools and the rules are shared.
