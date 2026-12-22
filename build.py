@@ -192,6 +192,8 @@ shutil.copy(os.path.join(HERE, "rules.json"), OUT); shutil.copy(os.path.join(ROO
 # llms.txt: the way in for an agent. What can be worked on, what waits, and where the data is.
 def lines(ns): return "\n".join(f"- [{name(n)}: {title(n)}]({BASE}issues/{name(n)}/)" + (f" For: {', '.join(l[9:] for l in ISSUES[n]['labels'] if l.startswith('platform:'))}." if any(l.startswith("platform:") for l in ISSUES.get(n, {}).get("labels", [])) else "") for n in ns if n in FULL) or "- Nothing at the moment."
 ready = [n for n in sorted(opened) if "ready" in ISSUES[n]["labels"]]
+each = [n for n in ready if "every-account" in ISSUES[n]["labels"]]      # one pass from every account, so nobody takes these from the others
+ready = [n for n in ready if n not in each]
 tops = [n for n in sorted(FULL) if FULL[n]["node_type"] == "epic" and n not in closed]
 prompts = sorted(os.path.relpath(os.path.join(d, f), ROOT) for d, _, fs in os.walk(os.path.join(ROOT, "issues")) for f in fs if f == "start-prompt.md")
 llms = f"""# {NAME}
@@ -206,7 +208,11 @@ A task is free when nobody has taken it, or when whoever took it has given no up
 
 {lines(ready)}
 
-## Waiting for a decision
+{"""## Every account does these once
+
+Here we want several opinions. One account taking it does not take it from the others: each account does it once, on its own, and does not read what the others found before it has written down its own. It stays open until every account has had its turn, or until the label `every-account` is gone.
+
+""" + lines(each) + chr(10)*2 if each else ""}## Waiting for a decision
 
 {lines(sorted(WAIT))}
 

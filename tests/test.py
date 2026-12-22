@@ -77,5 +77,9 @@ try:
         run(sys.executable, os.path.join(HERE, "rules_page.py"), REPO, check=True)
         r = run(sys.executable, os.path.join(HERE, "build.py"), REPO, os.path.join(T, "out")); ok = not r.returncode and json.load(open(os.path.join(T, "out", "issues.json")))["issues"][0]["id"] == "example-7" and "issues/example-7/issue.json" in open(os.path.join(T, "out", "llms.txt")).read()
         bad += not ok; print("ok  " if ok else "BAD ", "the website builds", r.stderr[-300:])
+        edit("data/github-issues.json", lambda o: o["issues"][0].update(labels=["ready", "every-account"]))
+        r = run(sys.executable, os.path.join(HERE, "build.py"), REPO, os.path.join(T, "out")); t = open(os.path.join(T, "out", "llms.txt")).read()
+        ok = not r.returncode and "## Every account does these once" in t and "example-7:" not in t.split("## Every account")[0] and "example-7:" in t.split("## Every account")[1].split("\n## ")[0]
+        bad += not ok; print("ok  " if ok else "BAD ", "a task for every account has its own list", r.stderr[-300:])
 finally: shutil.rmtree(T, ignore_errors=True)
 print("all passed" if not bad else f"{bad} failed"); sys.exit(bool(bad))
