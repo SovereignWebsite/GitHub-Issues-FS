@@ -35,6 +35,7 @@ Version 0.1.0, a draft. Two repositories use it: [Send](https://github.com/Sover
 | `snapshot.py` | Reads the list of GitHub issues |
 | `rules_page.py` | Writes the readable rules for one repository |
 | `example/` | The files a new repository starts from |
+| `nav.py` | The same navigation under the title of every Markdown page: back to the issue, a link to comment, and the other pages. `--check` only looks |
 | `tests/` | Tests, in a new repository made for the purpose |
 
 ## Use it in a repository

@@ -87,6 +87,7 @@ rows = lambda ns, up: f'<ul class="list">{"".join(row(n, up) for n in ns)}</ul>'
 def md(text):
     text = re.sub(r"(?s)```mermaid.*?```\n?", "", text)
     text = re.sub(r"\n## How it connects\n.*?(?=\n## |\n---|\Z)", "\n", text, flags=re.S)
+    text = re.sub(r"(?s)<!-- nav: .*?<!-- /nav -->\n*", "", text)      # the navigation for GitHub: the site has its own
     text = re.sub(r"(?m)^(\s*[-*] )\[( |x)\] ", lambda m: m[1] + ("&#9745; " if m[2] == "x" else "&#9744; "), text)
     h = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
     h = re.sub(r'(<img [^>]*src="([^"]+)"[^>]*>)', r'<a href="\2">\1</a>', h)
@@ -101,6 +102,17 @@ def connections(n):
         for l in i.get("links", []):
             if l["target"] == name(n): out.setdefault(VERBS[l["verb"]][1], []).append(m)
     return "".join(f"<h3>{e(v)}</h3>{rows(sorted(set(ns)), '../../')}" for v, ns in out.items())
+
+def web(f):
+    """Where a Markdown page of an issue is on the site: work/README.md is work/, and work/pieces.md is work/pieces.html."""
+    return re.sub(r"(^|/)README\.md$", r"\1index.html", f) if f.endswith("README.md") else f[:-3] + ".html"
+
+def linked(h, at, taken):
+    """Links to a Markdown page of an issue go to its page on the site."""
+    def to(m):
+        there = os.path.normpath(os.path.join(at, m[1])).replace(os.sep, "/")
+        return f'href="{os.path.join(os.path.dirname(m[1]), os.path.basename(web(m[1])))}{m[2]}"' if there in taken else m[0]
+    return re.sub(r'href="(?!https?:|#|/)([^"#]+\.md)(#[^"]*)?"', lambda m: to(type("M", (), {"__getitem__": lambda s, i: (m[0], m[1], m[2] or "")[i]})()), h)
 
 def newer(n):
     c = FULL[n]["properties"].get("github_comments", {})
@@ -139,6 +151,12 @@ def tree():
         return f'<li><a href="../issues/{name(n)}/"><span class="id">{name(n)}</span> {e(title(n))}</a> <span class="state {kind}">{e(text)}</span>{also}{f"<ul>{inner}</ul>" if inner else ""}</li>'
     return f'<ul class="tree">{"".join(branch(n) for n in sorted(top))}</ul>'
 
+def written(n):
+    """The Markdown pages of an issue, each with its place on the site. A page is left out if a file has that name already."""
+    every = contents(n)
+    return {f: web(f) for f in every if f.endswith(".md") and web(f) not in every}
+TAKEN = {f"issues/{name(n)}/{f}" for n in FULL for f in ["README.md", *written(n)]}
+
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
 shutil.copy(os.path.join(HERE, "style.css"), OUT); shutil.copy(os.path.join(ROOT, "share.jpg"), OUT)
 opened = [n for n in ISSUES if ISSUES[n]["state"] == "open" and n not in WAIT]; closed = [n for n in ISSUES if ISSUES[n]["state"] == "closed"]
@@ -157,12 +175,21 @@ page("map/index.html", "Map", f'<h1>Map</h1><p class="lede">Each issue sits unde
 page("rules/index.html", "Rules", md(read("rules", "README.md")).replace('href="roles.json"', f'href="{FILES}rules/roles.json"'), "The rules for how issues work here, and the keys of the agents who may change them.", "../")
 for n, i in FULL.items():
     d = f"issues/{name(n)}"; shutil.copytree(os.path.join(ROOT, d), os.path.join(OUT, d), ignore=shutil.ignore_patterns("README.md"))
-    body = re.sub(r"<h1>\d+: ", f'<p class="crumb"><a href="../../">All issues</a> / {name(n)}</p><h1>', md(read(d, "README.md")), count=1)
+    body = re.sub(r"<h1>\d+: ", f'<p class="crumb"><a href="../../">All issues</a> / {name(n)}</p><h1>', linked(md(read(d, "README.md")), d, TAKEN), count=1)
     page(f"{d}/index.html", i["title"], f'''<article>{body}</article>
 <section class="side"><h2>How it connects</h2>{connections(n)}
 {meaning(n)}
-<h2>In this folder</h2><ul>{"".join(f'<li><a href="{e(quote(f))}">{e(f)}</a></li>' for f in contents(n))}</ul>
+<h2>In this folder</h2><ul>{"".join(f'<li><a href="{e(quote(written(n).get(f, f)))}">{e(f)}</a></li>' for f in contents(n))}</ul>
 <h2>Take part</h2><p><a href="{GH}/issues/{n}">Comment, propose or vote on GitHub</a><br><a href="{LOG}issues/{name(n)}">Every change to this page</a><br><a href="issue.json">This issue as data</a></p>{f'<p>GitHub comments last read {e(c["read_at"].replace("T", " ").replace("Z", " UTC"))}. <a href="{e(newer(n))}">Anything newer?</a></p>' if newer(n) and (c := i["properties"]["github_comments"]) else ""}</section>''', i["description"], "../../", "issue.json")
+
+    pages = written(n)
+    for f, to in pages.items():
+        at = os.path.dirname(f"{d}/{f}"); up = "../" * to.count("/"); text = read(d, f)
+        head = (re.search(r"(?m)^# (.+)$", text) or [None, f])[1]
+        others = "".join(f'<li>{f"<strong>{e(o)}</strong>" if o == f else f'<a href="{e(quote(up + w))}">{e(o)}</a>'}</li>' for o, w in pages.items())
+        page(f"{d}/{to}", re.sub(r"[*`_]", "", head), f'''<article><p class="crumb"><a href="{up}../../">All issues</a> / <a href="{up or "./"}">{name(n)}: {e(title(n))}</a> / {e(f)}</p>{linked(md(text), at, TAKEN)}</article>
+<section class="side"><h2>Pages of this issue</h2><ul><li><a href="{up or "./"}">{name(n)}: {e(title(n))}</a></li>{others}</ul>
+<h2>Take part</h2><p><a href="{GH}/issues/{n}">Comment on issue #{n} on GitHub</a><br><a href="{FILES}{d}/{quote(f)}">This page on GitHub</a></p></section>''', f"A page of {name(n)}: {title(n)}", up + "../../", up + "issue.json")
 
 if RELEASES:
     items = "".join(f'<li><a href="{e(r["product"])}/{e(r["version"])}/">{e(r["product"])} {e(r["version"])}</a><span class="meta"><span class="state {"done" if r["status"] == "released" else "open"}">{e(r["status"].capitalize())}</span></span></li>' for r in RELEASES)
