@@ -45,6 +45,15 @@ try:
     case("a stranger switches a rule off", {"signed-by-maintainer", "account-and-agent"}, lambda: edit("settings.json", lambda o: o.update(commits_name_account_and_agent=False)), by="stranger")
     case("another agent's name", {"account-and-agent"}, lambda: None or open(path("issues/example-7/README.md"), "a").write("x"), agent="someone@example")
     case("no account named", {"account-and-agent"}, lambda: open(path("issues/example-7/README.md"), "a").write("x"), account=None)
+    # a commit with no account, and after it an exception for that one: with a name behind it it counts, and without one it does not
+    start = git("rev-parse", "HEAD"); open(path("issues/example-7/README.md"), "a").write("x"); commit(account=None); wrong = git("rev-parse", "HEAD")
+    def allow(**more):
+        os.makedirs(path("rules"), exist_ok=True); json.dump({"v": 1, "exceptions": [{"rule": "account-and-agent", "commit": wrong, "why": "a test", **more}]}, open(path("rules/exceptions.json"), "w"))
+    case("an exception that a person allowed", set(), lambda: allow(allowed_by="somebody"))
+    case("an exception that nobody allowed", {"account-and-agent"}, allow)
+    case("an exception for another commit", {"account-and-agent"}, lambda: allow(allowed_by="somebody", commit="0" * 40))
+    case("a stranger allows an exception", {"signed-by-maintainer", "account-and-agent"}, lambda: allow(allowed_by="somebody"), by="stranger")
+    git("reset", "-q", "--hard", start)
     case("an account that is not listed", {"account-and-agent"}, lambda: open(path("issues/example-7/README.md"), "a").write("x"), account="someone")
     case("anyone may push", {"route-by-trust"}, lambda: edit("settings.json", lambda o: o["change_route"].update(everyone_else="push")))
     case("the wrong number", {"same-number"}, lambda: edit(I, lambda o: o.update(node_index=8)))

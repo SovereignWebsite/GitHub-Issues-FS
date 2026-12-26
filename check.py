@@ -116,9 +116,16 @@ def commit_signatures():
     for c, members, _ in commits():
         if not signer(c, members): yield f"commit {c[:8]} is not signed by a key that could make this change at the time"
 
+def exceptions(rule):
+    """The commits that this rule does not judge: full ids in rules/exceptions.json, each with a reason and who allowed it."""
+    all = load("rules", "exceptions.json")["exceptions"] if exists("rules", "exceptions.json") else []
+    return {x["commit"]: x for x in all if x.get("rule") == rule and re.fullmatch(r"[0-9a-f]{40}", x.get("commit", "")) and x.get("why") and x.get("allowed_by")}
+
 def account_and_agent():
+    known = exceptions("account-and-agent")
     for c, members, two_names in commits():
         if not two_names: continue
+        if c in known: print(f"  !!   an exception, commit {c[:8]}: {known[c]['why']}"); continue
         named = {k: git("log", "-1", f"--format=%(trailers:key={k},valueonly)", c).stdout.split() for k in ("Agent", "Account")}
         m = signer(c, members)
         if not m or named["Agent"] != [m["agent"]]: yield f"commit {c[:8]}: the Agent line does not match the key that signed it"
