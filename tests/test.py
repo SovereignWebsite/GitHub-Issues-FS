@@ -54,6 +54,18 @@ try:
     case("an exception for another commit", {"account-and-agent"}, lambda: allow(allowed_by="somebody", commit="0" * 40))
     case("a stranger allows an exception", {"signed-by-maintainer", "account-and-agent"}, lambda: allow(allowed_by="somebody"), by="stranger")
     git("reset", "-q", "--hard", start)
+    # signatures: only the commit that first names the maintainers can have an exception; a stranger who adds their own key cannot excuse that commit
+    def excuse(c, **more):
+        os.makedirs(path("rules"), exist_ok=True); json.dump({"v": 1, "exceptions": [{"rule": "signed-by-maintainer", "commit": c, "why": "a test", **more}]}, open(path("rules/exceptions.json"), "w"))
+    edit("rules/roles.json", lambda o: o["roles"]["maintainer"]["members"].append(member)); commit(by="stranger", agent="stranger@example"); own = git("rev-parse", "HEAD")
+    case("a stranger adds their own key, and excuses it with that key", {"signed-by-maintainer", "account-and-agent"}, lambda: excuse(own, allowed_by="somebody"), by="stranger", agent="stranger@example")
+    git("reset", "-q", "--hard", start)
+    git("checkout", "-q", "--orphan", "again"); commit(by="stranger"); root = git("rev-parse", "HEAD")
+    case("the first commit has a wrong signature", {"signed-by-maintainer"}, lambda: open(path("issues/example-7/README.md"), "a").write("x"))
+    case("the first commit is excused by a maintainer", set(), lambda: excuse(root, allowed_by="somebody"))
+    case("the first commit is excused, and nobody allowed it", {"signed-by-maintainer"}, lambda: excuse(root))
+    case("a stranger excuses the first commit", {"signed-by-maintainer", "account-and-agent"}, lambda: excuse(root, allowed_by="somebody"), by="stranger")
+    git("checkout", "-q", "dev")
     case("an account that is not listed", {"account-and-agent"}, lambda: open(path("issues/example-7/README.md"), "a").write("x"), account="someone")
     case("anyone may push", {"route-by-trust"}, lambda: edit("settings.json", lambda o: o["change_route"].update(everyone_else="push")))
     case("the wrong number", {"same-number"}, lambda: edit(I, lambda o: o.update(node_index=8)))

@@ -214,7 +214,7 @@
   {
    "id": "signed-by-maintainer",
    "title": "Only maintainers and curators change folders and rules",
-   "must": "Every commit that changes issues/, ontology/, releases/, rules/ or settings.json is signed by a key listed under maintainer in roles.json. A key listed under curator is enough when the commit changes issues/ and none of the others.",
+   "must": "Every commit that changes issues/, ontology/, releases/, rules/ or settings.json is signed by a key listed under maintainer in roles.json. A key listed under curator is enough when the commit changes issues/ and none of the others. One commit can be excused in rules/exceptions.json, with a reason and who allowed it: the one that first names the maintainers, and no other.",
    "role": "maintainer",
    "check": "commit_signatures",
    "status": "draft",

@@ -113,11 +113,17 @@ def signer(c, members):
 def commit_signatures():
     if not git("log", "-1", "--format=%H", "--", "rules/roles.json").stdout.strip(): yield "rules/roles.json is not committed, so nobody is a maintainer yet"
     if git("rev-parse", "--is-shallow-repository").stdout.strip() == "true": yield "the history is incomplete, so signatures cannot all be checked"
+    known, first = exceptions("signed-by-maintainer"), git("log", "--reverse", "--format=%H", "--", "rules/roles.json").stdout.split()[:1]
+    for c in known:
+        if [c] != first: yield f"an exception for commit {c[:8]} does not count: only the commit that first names the maintainers can have one"
     for c, members, _ in commits():
+        if c in known and [c] == first: print(f"  !!   an exception, commit {c[:8]}: {known[c]['why']}"); continue
         if not signer(c, members): yield f"commit {c[:8]} is not signed by a key that could make this change at the time"
 
 def exceptions(rule):
-    """The commits that this rule does not judge: full ids in rules/exceptions.json, each with a reason and who allowed it."""
+    """The commits that this rule does not judge: full ids in rules/exceptions.json, each with a reason and who allowed it.
+    For signatures only the commit that first names the maintainers can be one: nobody was a maintainer before it, so nothing that was trusted is
+    skipped. After it an exception would let a stranger put in their own key, and then excuse that very commit with it."""
     all = load("rules", "exceptions.json")["exceptions"] if exists("rules", "exceptions.json") else []
     return {x["commit"]: x for x in all if x.get("rule") == rule and re.fullmatch(r"[0-9a-f]{40}", x.get("commit", "")) and x.get("why") and x.get("allowed_by")}
 
